@@ -3104,7 +3104,16 @@ public class TestRESTCatalog extends CatalogTests<RESTCatalog> {
           LoadTableResponse loadTable = (LoadTableResponse) invocation.callRealMethod();
           TableMetadata current = loadTable.tableMetadata();
           assertThat(current.uuid()).isNotEqualTo(newUUID);
-          TableMetadata newMetadata = TableMetadata.buildFrom(current).assignUUID(newUUID).build();
+          TableMetadata newMetadata =
+              TableMetadata.buildFromEmpty(current.formatVersion())
+                  .assignUUID(newUUID)
+                  .setLocation(current.location())
+                  .setCurrentSchema(current.schema(), current.lastColumnId())
+                  .addPartitionSpec(current.spec())
+                  .addSortOrder(current.sortOrder())
+                  .discardChanges()
+                  .withMetadataLocation(current.metadataFileLocation())
+                  .build();
           return LoadTableResponse.builder()
               .withTableMetadata(newMetadata)
               .addAllConfig(loadTable.config())

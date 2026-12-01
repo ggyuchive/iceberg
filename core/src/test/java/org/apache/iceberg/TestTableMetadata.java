@@ -997,6 +997,37 @@ public class TestTableMetadata {
   }
 
   @Test
+  public void testAssignUUID() {
+    String uuid = "386b9f01-002b-4d8c-b77f-42c3fd3b7c9b";
+    TableMetadata metadata =
+        TableMetadata.buildFromEmpty()
+            .assignUUID(uuid)
+            .setLocation(TEST_LOCATION)
+            .setCurrentSchema(TEST_SCHEMA, TEST_SCHEMA.highestFieldId())
+            .addPartitionSpec(PartitionSpec.unpartitioned())
+            .addSortOrder(SortOrder.unsorted())
+            .discardChanges()
+            .build();
+    assertThat(metadata.uuid()).isEqualTo(uuid);
+
+    TableMetadata updated = TableMetadata.buildFrom(metadata).assignUUID(uuid).build();
+    assertThat(updated.uuid()).isEqualTo(uuid);
+    assertThat(updated.changes()).isEmpty();
+
+    assertThatThrownBy(
+            () -> TableMetadata.buildFrom(metadata).assignUUID(UUID.randomUUID().toString()))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Cannot reassign uuid");
+
+    assertThatThrownBy(
+            () ->
+                new MetadataUpdate.AssignUUID(UUID.randomUUID().toString())
+                    .applyTo(TableMetadata.buildFrom(metadata)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Cannot reassign uuid");
+  }
+
+  @Test
   public void testV2UUIDValidation() {
     assertThatThrownBy(
             () ->

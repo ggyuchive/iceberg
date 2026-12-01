@@ -1039,6 +1039,9 @@ public class TableMetadata implements Serializable {
 
     public Builder assignUUID(String newUuid) {
       Preconditions.checkArgument(newUuid != null, "Cannot set uuid to null");
+      Preconditions.checkArgument(
+          base == null || base.uuid() == null || newUuid.equals(base.uuid()),
+          "Cannot reassign uuid");
 
       if (!newUuid.equals(uuid)) {
         this.uuid = newUuid;
